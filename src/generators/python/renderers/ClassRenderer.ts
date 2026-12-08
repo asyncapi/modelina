@@ -104,7 +104,7 @@ export const PYTHON_DEFAULT_CLASS_PRESET: ClassPresetType<PythonOptions> = {
           modelType: model.type,
           propertyType: property.property.type
         });
-        if (property.property.options.const) {
+        if (property.property.options.const?.value !== undefined) {
           return `self._${property.propertyName}: ${propertyType} = ${property.property.options.const.value}`;
         }
         let assignment: string;

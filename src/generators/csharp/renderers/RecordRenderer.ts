@@ -77,7 +77,7 @@ export const CSHARP_DEFAULT_RECORD_PRESET: CsharpRecordPreset<CSharpOptions> = {
   async property({ renderer, property }) {
     const getter = await renderer.runGetterPreset(property);
     const setter = await renderer.runSetterPreset(property);
-    if (property.property.options.const) {
+    if (property.property.options.const?.value !== undefined) {
       return `public const ${property.property.type} ${pascalCase(
         property.propertyName
       )} = ${property.property.options.const.value};`;

@@ -116,7 +116,7 @@ export const CSHARP_DEFAULT_CLASS_PRESET: CsharpClassPreset<CSharpOptions> = {
       const getter = await renderer.runGetterPreset(property);
       const setter = await renderer.runSetterPreset(property);
 
-      if (property.property.options.const) {
+      if (property.property.options.const?.value !== undefined) {
         return `public const ${property.property.type} ${pascalCase(
           property.propertyName
         )} = ${property.property.options.const.value};`;
@@ -128,7 +128,7 @@ export const CSHARP_DEFAULT_CLASS_PRESET: CsharpClassPreset<CSharpOptions> = {
       )} { ${getter} ${setter} }${nullablePropertyEnding}${semiColon}`;
     }
 
-    if (property.property.options.const) {
+    if (property.property.options.const?.value !== undefined) {
       return `private const ${property.property.type} ${property.propertyName} = ${property.property.options.const.value};`;
     }
     return `private ${property.property.type} ${property.propertyName}${nullablePropertyEnding};`;
@@ -139,7 +139,7 @@ export const CSHARP_DEFAULT_CLASS_PRESET: CsharpClassPreset<CSharpOptions> = {
       return '';
     }
 
-    if (property.property.options.const) {
+    if (property.property.options.const?.value !== undefined) {
       return `public ${property.property.type} ${formattedAccessorName} 
 {
   ${await renderer.runGetterPreset(property)}

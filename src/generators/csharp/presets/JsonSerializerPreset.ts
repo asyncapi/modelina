@@ -146,7 +146,7 @@ function renderDeserializeProperties(model: ConstrainedObjectModel) {
       instance.${pascalProp}.Add(propertyName, deserializedValue);
       continue;`;
       }
-      if (propModel.property.options.const) {
+      if (propModel.property.options.const?.value !== undefined) {
         return undefined;
       }
       return `if (propertyName == "${propModel.unconstrainedPropertyName}")

@@ -23,7 +23,8 @@ function formatPythonStringLiteral(value: string): string {
 function formatPythonTripleQuotedString(value: string): string {
   const escaped = value
     .replaceAll('\\', String.raw`\\`)
-    .replaceAll('\r', String.raw`\r`);
+    .replaceAll('\r', String.raw`\r`)
+    .replaceAll('\0', String.raw`\x00`);
   return escaped.replace(/'+/g, (quotes, offset: number) =>
     quotes.length >= 3 || offset + quotes.length === escaped.length
       ? quotes.replaceAll("'", String.raw`\'`)
