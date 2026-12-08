@@ -4,7 +4,44 @@ import {
   ConstrainedReferenceModel
 } from '../../models';
 
+const INTEGER_LITERAL_PATTERN = /^[+-]?\d+$/;
+
 export class JavaDefaultRendererUtil {
+  private static formatLongDefault(rawDefault: unknown): string | undefined {
+    if (
+      (typeof rawDefault === 'number' && Number.isInteger(rawDefault)) ||
+      typeof rawDefault === 'bigint'
+    ) {
+      return `${rawDefault}L`;
+    }
+    if (typeof rawDefault === 'string') {
+      const trimmed = rawDefault.trim();
+      if (INTEGER_LITERAL_PATTERN.test(trimmed)) {
+        return `${trimmed}L`;
+      }
+    }
+    return undefined;
+  }
+
+  private static renderEnumDefault(
+    property: ConstrainedObjectPropertyModel
+  ): string | undefined {
+    if (
+      !(property.property instanceof ConstrainedReferenceModel) ||
+      !(property.property.ref instanceof ConstrainedEnumModel)
+    ) {
+      return undefined;
+    }
+    const defaultEnumValue = property.property.ref.values.find(
+      (valueModel) =>
+        valueModel.originalInput === property.property.originalInput.default
+    );
+    if (defaultEnumValue === undefined) {
+      return `private ${property.property.type} ${property.propertyName};`;
+    }
+    return `private ${property.property.type} ${property.propertyName} = ${property.property.type}.${defaultEnumValue.key};`;
+  }
+
   static renderFieldWithDefault(
     property: ConstrainedObjectPropertyModel
   ): string {
@@ -31,17 +68,19 @@ export class JavaDefaultRendererUtil {
       return `private ${property.property.type} ${property.propertyName} = new BigDecimal(${property.property.originalInput.default});`;
     }
     if (
-      property.property instanceof ConstrainedReferenceModel &&
-      property.property.ref instanceof ConstrainedEnumModel
+      property.property.type === 'Long' ||
+      property.property.type === 'long'
     ) {
-      const defaultEnumValue = property.property.ref.values.find(
-        (valueModel) =>
-          valueModel.originalInput === property.property.originalInput.default
+      const formattedLong = this.formatLongDefault(
+        property.property.originalInput.default
       );
-      if (defaultEnumValue === undefined) {
-        return `private ${property.property.type} ${property.propertyName};`;
+      if (formattedLong !== undefined) {
+        return `private ${property.property.type} ${property.propertyName} = ${formattedLong};`;
       }
-      return `private ${property.property.type} ${property.propertyName} = ${property.property.type}.${defaultEnumValue.key};`;
+    }
+    const enumDefault = this.renderEnumDefault(property);
+    if (enumDefault !== undefined) {
+      return enumDefault;
     }
     return `private ${property.property.type} ${property.propertyName} = ${property.property.originalInput.default};`;
   }

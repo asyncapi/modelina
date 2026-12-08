@@ -1421,6 +1421,91 @@ describe('JavaGenerator', () => {
       const models = await generator.generate(asyncapiDoc);
       expect(models.map((model) => model.result)).toMatchSnapshot();
     });
+
+    test('should append L suffix for numeric int64 (Long and long) default values', async () => {
+      const schema = {
+        $id: 'Int64Defaults',
+        type: 'object',
+        required: ['requiredLarge'],
+        properties: {
+          smallOptional: {
+            type: 'integer',
+            format: 'int64',
+            default: 2
+          },
+          negativeOptional: {
+            type: 'integer',
+            format: 'int64',
+            default: -2
+          },
+          largeOptional: {
+            type: 'integer',
+            format: 'int64',
+            default: 2147483648
+          },
+          stringNumericOptional: {
+            type: 'integer',
+            format: 'int64',
+            default: '9007199254740991'
+          },
+          alreadySuffixed: {
+            type: 'integer',
+            format: 'int64',
+            default: '42L'
+          },
+          requiredLarge: {
+            type: 'integer',
+            format: 'int64',
+            default: 2147483648
+          },
+          regularInt: {
+            type: 'integer',
+            default: 7
+          }
+        }
+      };
+
+      const boxedModels = await new JavaGenerator().generate(schema);
+      expect(boxedModels).toHaveLength(1);
+      expect(boxedModels[0].result).toContain(
+        'private Long smallOptional = 2L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private Long negativeOptional = -2L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private Long largeOptional = 2147483648L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private Long stringNumericOptional = 9007199254740991L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private Long alreadySuffixed = 42L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private long requiredLarge = 2147483648L;'
+      );
+      expect(boxedModels[0].result).toContain(
+        'private Integer regularInt = 7;'
+      );
+
+      const primitiveModels = await new JavaGenerator({
+        typeMapping: {
+          Integer: ({ constrainedModel }) =>
+            constrainedModel.options.format === 'int64' ? 'long' : 'int'
+        }
+      }).generate(schema);
+      expect(primitiveModels).toHaveLength(1);
+      expect(primitiveModels[0].result).toContain(
+        'private long smallOptional = 2L;'
+      );
+      expect(primitiveModels[0].result).toContain(
+        'private long requiredLarge = 2147483648L;'
+      );
+      expect(primitiveModels[0].result).toContain(
+        'private int regularInt = 7;'
+      );
+    });
   });
 
   describe('throw error when allowInheritance enabled with caching disabled', () => {
