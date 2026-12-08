@@ -1506,6 +1506,50 @@ describe('JavaGenerator', () => {
         'private int regularInt = 7;'
       );
     });
+
+    test('should not append L suffix to scientific notation or out-of-range int64 defaults', async () => {
+      const schema = {
+        $id: 'Int64RangeBoundaryDefaults',
+        type: 'object',
+        properties: {
+          maxLong: {
+            type: 'integer',
+            format: 'int64',
+            default: '9223372036854775807'
+          },
+          minLong: {
+            type: 'integer',
+            format: 'int64',
+            default: '-9223372036854775808'
+          },
+          scientificNumber: {
+            type: 'integer',
+            format: 'int64',
+            default: 1e21
+          },
+          overflowString: {
+            type: 'integer',
+            format: 'int64',
+            default: '9223372036854775808'
+          }
+        }
+      };
+
+      const models = await new JavaGenerator().generate(schema);
+      expect(models).toHaveLength(1);
+      expect(models[0].result).toContain(
+        'private Long maxLong = 9223372036854775807L;'
+      );
+      expect(models[0].result).toContain(
+        'private Long minLong = -9223372036854775808L;'
+      );
+      expect(models[0].result).toContain(
+        'private Long scientificNumber = 1e+21;'
+      );
+      expect(models[0].result).toContain(
+        'private Long overflowString = 9223372036854775808;'
+      );
+    });
   });
 
   describe('throw error when allowInheritance enabled with caching disabled', () => {

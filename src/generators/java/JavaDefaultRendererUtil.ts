@@ -5,18 +5,32 @@ import {
 } from '../../models';
 
 const INTEGER_LITERAL_PATTERN = /^[+-]?\d+$/;
+const MIN_JAVA_LONG = BigInt('-9223372036854775808');
+const MAX_JAVA_LONG = BigInt('9223372036854775807');
 
 export class JavaDefaultRendererUtil {
+  private static isValidJavaLongDecimal(decimal: string): boolean {
+    if (!INTEGER_LITERAL_PATTERN.test(decimal)) {
+      return false;
+    }
+    const value = BigInt(decimal);
+    return value >= MIN_JAVA_LONG && value <= MAX_JAVA_LONG;
+  }
+
   private static formatLongDefault(rawDefault: unknown): string | undefined {
     if (
       (typeof rawDefault === 'number' && Number.isInteger(rawDefault)) ||
       typeof rawDefault === 'bigint'
     ) {
-      return `${rawDefault}L`;
+      const formatted = String(rawDefault);
+      if (this.isValidJavaLongDecimal(formatted)) {
+        return `${formatted}L`;
+      }
+      return undefined;
     }
     if (typeof rawDefault === 'string') {
       const trimmed = rawDefault.trim();
-      if (INTEGER_LITERAL_PATTERN.test(trimmed)) {
+      if (this.isValidJavaLongDecimal(trimmed)) {
         return `${trimmed}L`;
       }
     }
