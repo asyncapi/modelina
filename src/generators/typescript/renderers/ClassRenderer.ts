@@ -59,7 +59,7 @@ export const TS_DEFAULT_CLASS_PRESET: ClassPresetType<TypeScriptOptions> = {
 
     for (const [propertyName, property] of Object.entries(properties)) {
       // if const value exists we should not render it in the constructor
-      if (property.property.options.const) {
+      if (property.property.options.const?.value !== undefined) {
         continue;
       }
       assignments.push(`this._${propertyName} = input.${propertyName};`);

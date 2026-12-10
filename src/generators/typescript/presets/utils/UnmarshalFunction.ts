@@ -146,7 +146,7 @@ function fromJsonRegularProperty(
   propModel: ConstrainedObjectPropertyModel,
   mapType: MapType
 ): string | undefined {
-  if (propModel.property.options.const) {
+  if (propModel.property.options.const?.value !== undefined) {
     return undefined;
   }
 

@@ -94,7 +94,7 @@ function renderDeserialize({
       // getter-only property), so assigning to them here would not compile
       // (CS0200/CS0131). The value is fixed by the schema, so there is nothing
       // to deserialize into it.
-      if (prop.property.options.const) {
+      if (prop.property.options.const?.value !== undefined) {
         return '';
       }
       const propertyAccessor = pascalCase(prop.propertyName);
