@@ -9,7 +9,60 @@ import {
 import { JavaPreset } from '../JavaPreset';
 
 export interface JavaConstraintsPresetOptions {
-  useJakarta: false;
+  useJakarta?: boolean;
+  /**
+   * When enabled, places `@Valid` on container type arguments (e.g. `List<@Valid MyClass>`,
+   * `Set<@Valid MyClass>`) instead of on the container field itself, avoiding Bean Validation
+   * deprecation warnings (`HV000271`). Defaults to `false`.
+   */
+  useTypeArgumentValid?: boolean;
+}
+
+function annotateContainerTypeArgument(
+  type: string,
+  annotation: string
+): string | undefined {
+  let start = 0;
+  let end = type.length;
+  let unwrapped = false;
+  while (
+    (type.startsWith('List<', start) || type.startsWith('Set<', start)) &&
+    type[end - 1] === '>'
+  ) {
+    start = type.indexOf('<', start) + 1;
+    end -= 1;
+    unwrapped = true;
+  }
+  if (!unwrapped) {
+    return undefined;
+  }
+  const inner = type.slice(start, end);
+  if (inner.startsWith(`${annotation} `)) {
+    return type;
+  }
+  return `${type.slice(0, start)}${annotation} ${type.slice(start)}`;
+}
+
+function applyTypeArgumentAnnotation(
+  content: string,
+  type: string,
+  propertyName: string,
+  annotatedType: string
+): string | undefined {
+  const needle = ` ${type} ${propertyName}`;
+  let searchFrom = 0;
+  while (searchFrom < content.length) {
+    const idx = content.indexOf(needle, searchFrom);
+    if (idx === -1) {
+      return undefined;
+    }
+    const after = content[idx + needle.length];
+    if (after === ';' || after === ' ' || after === undefined) {
+      return `${content.slice(0, idx)} ${annotatedType} ${propertyName}${content.slice(idx + needle.length)}`;
+    }
+    searchFrom = idx + needle.length;
+  }
+  return undefined;
 }
 /**
  * Preset which extends class's getters with annotations from `javax.validation.constraints` package
@@ -31,20 +84,41 @@ export const JAVA_CONSTRAINTS_PRESET: JavaPreset<JavaConstraintsPresetOptions> =
         return content;
       },
       // eslint-disable-next-line sonarjs/cognitive-complexity
-      property({ renderer, property, content, model }) {
+      property({ renderer, property, content, model, options }) {
         if (model.options.isExtended) {
           return '';
         }
 
         const annotations: string[] = [];
+        let fieldContent = content;
+        const validAnnotation = renderer.renderAnnotation('Valid');
 
         // needs cascade validation
         if (
           property.property instanceof ConstrainedReferenceModel ||
-          property.property instanceof ConstrainedObjectModel ||
-          property.property instanceof ConstrainedArrayModel
+          property.property instanceof ConstrainedObjectModel
         ) {
-          annotations.push(renderer.renderAnnotation('Valid'));
+          annotations.push(validAnnotation);
+        } else if (property.property instanceof ConstrainedArrayModel) {
+          const annotatedType = options?.useTypeArgumentValid
+            ? annotateContainerTypeArgument(
+                property.property.type,
+                validAnnotation
+              )
+            : undefined;
+          const updatedContent = annotatedType
+            ? applyTypeArgumentAnnotation(
+                fieldContent,
+                property.property.type,
+                property.propertyName,
+                annotatedType
+              )
+            : undefined;
+          if (updatedContent !== undefined) {
+            fieldContent = updatedContent;
+          } else {
+            annotations.push(validAnnotation);
+          }
         }
 
         if (property.required) {
@@ -115,7 +189,7 @@ export const JAVA_CONSTRAINTS_PRESET: JavaPreset<JavaConstraintsPresetOptions> =
           }
         }
 
-        return renderer.renderBlock([...annotations, content]);
+        return renderer.renderBlock([...annotations, fieldContent]);
       }
     }
   };
