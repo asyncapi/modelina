@@ -272,7 +272,10 @@ export const JAVA_DEFAULT_CLASS_PRESET: ClassPresetType<JavaOptions> = {
     const isDiscriminatorProperty =
       property.unconstrainedPropertyName ===
       model.options.discriminator?.discriminator;
-    if (!isDiscriminatorProperty && property.property.originalInput?.default) {
+    const hasDefault =
+      property.property.originalInput?.default !== undefined &&
+      property.property.originalInput?.default !== null;
+    if (!isDiscriminatorProperty && hasDefault) {
       return JavaDefaultRendererUtil.renderFieldWithDefault(property);
     }
 
@@ -291,10 +294,13 @@ export const JAVA_DEFAULT_CLASS_PRESET: ClassPresetType<JavaOptions> = {
       property.propertyName
     )}`;
 
+    const hasDefault =
+      property.property.originalInput?.default !== undefined &&
+      property.property.originalInput?.default !== null;
     const useOptional =
       options.useOptionalForNullableProperties &&
       !property.required &&
-      !property.property.originalInput?.default;
+      !hasDefault;
 
     const returnType = useOptional
       ? `Optional<${property.property.type}>`

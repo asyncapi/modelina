@@ -9,12 +9,15 @@ const MIN_JAVA_LONG = BigInt('-9223372036854775808');
 const MAX_JAVA_LONG = BigInt('9223372036854775807');
 
 export class JavaDefaultRendererUtil {
-  private static isValidJavaLongDecimal(decimal: string): boolean {
+  private static parseValidJavaLong(decimal: string): bigint | undefined {
     if (!INTEGER_LITERAL_PATTERN.test(decimal)) {
-      return false;
+      return undefined;
     }
     const value = BigInt(decimal);
-    return value >= MIN_JAVA_LONG && value <= MAX_JAVA_LONG;
+    if (value < MIN_JAVA_LONG || value > MAX_JAVA_LONG) {
+      return undefined;
+    }
+    return value;
   }
 
   private static formatLongDefault(rawDefault: unknown): string | undefined {
@@ -22,17 +25,12 @@ export class JavaDefaultRendererUtil {
       (typeof rawDefault === 'number' && Number.isInteger(rawDefault)) ||
       typeof rawDefault === 'bigint'
     ) {
-      const formatted = String(rawDefault);
-      if (this.isValidJavaLongDecimal(formatted)) {
-        return `${formatted}L`;
-      }
-      return undefined;
+      const parsed = this.parseValidJavaLong(String(rawDefault));
+      return parsed !== undefined ? `${parsed.toString()}L` : undefined;
     }
     if (typeof rawDefault === 'string') {
-      const trimmed = rawDefault.trim();
-      if (this.isValidJavaLongDecimal(trimmed)) {
-        return `${trimmed}L`;
-      }
+      const parsed = this.parseValidJavaLong(rawDefault.trim());
+      return parsed !== undefined ? `${parsed.toString()}L` : undefined;
     }
     return undefined;
   }

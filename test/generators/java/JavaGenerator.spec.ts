@@ -1550,6 +1550,57 @@ describe('JavaGenerator', () => {
         'private Long overflowString = 9223372036854775808;'
       );
     });
+
+    test('should normalize leading-zero string int64 defaults and emit zero defaults', async () => {
+      const schema = {
+        $id: 'Int64ZeroAndLeadingZeroDefaults',
+        type: 'object',
+        properties: {
+          zeroNumeric: {
+            type: 'integer',
+            format: 'int64',
+            default: 0
+          },
+          leadingZeroEight: {
+            type: 'integer',
+            format: 'int64',
+            default: '08'
+          },
+          leadingZeroTen: {
+            type: 'integer',
+            format: 'int64',
+            default: '010'
+          },
+          negativeLeadingZero: {
+            type: 'integer',
+            format: 'int64',
+            default: '-010'
+          }
+        }
+      };
+
+      const models = await new JavaGenerator().generate(schema);
+      expect(models).toHaveLength(1);
+      expect(models[0].result).toContain('private Long zeroNumeric = 0L;');
+      expect(models[0].result).toContain('private Long leadingZeroEight = 8L;');
+      expect(models[0].result).toContain('private Long leadingZeroTen = 10L;');
+      expect(models[0].result).toContain(
+        'private Long negativeLeadingZero = -10L;'
+      );
+
+      const optionalModels = await new JavaGenerator({
+        presets: [
+          {
+            preset: JAVA_COMMON_PRESET,
+            options: { useOptionalForNullableProperties: true }
+          }
+        ]
+      }).generate(schema);
+      expect(optionalModels).toHaveLength(1);
+      expect(optionalModels[0].result).toContain(
+        'public Long getZeroNumeric() { return this.zeroNumeric; }'
+      );
+    });
   });
 
   describe('throw error when allowInheritance enabled with caching disabled', () => {
