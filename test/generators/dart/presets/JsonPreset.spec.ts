@@ -38,4 +38,14 @@ describe('DART_JSON_PRESET', () => {
     expect(classModel.result).toMatchSnapshot();
     expect(classModel.dependencies).toEqual(expectedDependencies);
   });
+
+  test('should render enum items with JsonValue annotations', async () => {
+    const models = await generator.generate({
+      $id: 'CoachRole',
+      type: 'string',
+      enum: ['USER', 'COACH']
+    });
+    expect(models[0].result).toContain('@JsonValue("USER") USER');
+    expect(models[0].result).toContain('@JsonValue("COACH") COACH');
+  });
 });
