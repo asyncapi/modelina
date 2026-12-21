@@ -67,6 +67,18 @@ describe('DartGenerator', () => {
     expect(models[0].result).toMatchSnapshot();
   });
 
+  test('should render enum keys as identifiers, not values', async () => {
+    const doc = {
+      $id: 'CoachRole',
+      type: 'string',
+      enum: ['USER', 'COACH']
+    };
+
+    const models = await generator.generate(doc);
+    expect(models[0].result).toContain('USER, COACH');
+    expect(models[0].result).not.toContain('"USER"');
+  });
+
   test('should render custom preset for `enum` type', async () => {
     const doc = {
       $id: 'CustomEnum',
