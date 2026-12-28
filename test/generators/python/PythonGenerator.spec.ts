@@ -50,6 +50,20 @@ describe('PythonGenerator', () => {
       expect(models).toHaveLength(1);
       expect(models[0].result).toMatchSnapshot();
     });
+
+    test('should render unique enum keys when values collide after formatting', async () => {
+      const doc = {
+        $id: 'Dup',
+        type: 'string',
+        enum: ['AB', 'ab', 'a_b', 'a b']
+      };
+      const models = await generator.generate(doc);
+      expect(models).toHaveLength(1);
+      expect(models[0].result).toContain('AB = "AB"');
+      expect(models[0].result).toContain('RESERVED_AB = "ab"');
+      expect(models[0].result).toContain('A_B = "a_b"');
+      expect(models[0].result).toContain('RESERVED_A_B = "a b"');
+    });
   });
   describe('Class', () => {
     test('should not render reserved keyword', async () => {

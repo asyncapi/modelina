@@ -59,15 +59,16 @@ export function defaultEnumKeyConstraints(
     constrainedEnumKey = constraints.NO_NUMBER_START_CHAR(constrainedEnumKey);
     constrainedEnumKey = constraints.NO_EMPTY_VALUE(constrainedEnumKey);
     constrainedEnumKey = constraints.NO_RESERVED_KEYWORDS(constrainedEnumKey);
-    //If the enum key has been manipulated, lets make sure it don't clash with existing keys
-    if (constrainedEnumKey !== enumKey) {
-      constrainedEnumKey = constraints.NO_DUPLICATE_KEYS(
-        constrainedEnumModel,
-        enumModel,
-        constrainedEnumKey,
-        constraints.NAMING_FORMATTER!
-      );
-    }
+    //Make sure the enum key does not clash with existing keys. This must
+    //always run, as NAMING_FORMATTER can make distinct keys collide
+    //(e.g. `AB` and `ab` both become `AB`) even when the constraints
+    //above left the key unchanged.
+    constrainedEnumKey = constraints.NO_DUPLICATE_KEYS(
+      constrainedEnumModel,
+      enumModel,
+      constrainedEnumKey,
+      constraints.NAMING_FORMATTER!
+    );
     constrainedEnumKey = constraints.NAMING_FORMATTER(constrainedEnumKey);
     return constrainedEnumKey;
   };

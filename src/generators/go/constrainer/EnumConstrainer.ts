@@ -18,8 +18,8 @@ export type ModelEnumKeyConstraints = {
     newEnumKey: string,
     namingFormatter: (value: string) => string,
     enumKeyToCheck: string,
-    onNameChange: () => string,
-    onNameChangeToCheck: () => string
+    onNameChange: (currentEnumKey: string) => string,
+    onNameChangeToCheck: (currentEnumKeyToCheck: string) => string
   ) => string;
   NO_EMPTY_VALUE: (value: string) => string;
   NAMING_FORMATTER: (value: string) => string;
@@ -54,23 +54,28 @@ export function defaultEnumKeyConstraints(
     constrainedEnumKey = constraints.NO_NUMBER_START_CHAR(constrainedEnumKey);
     constrainedEnumKey = constraints.NO_EMPTY_VALUE(constrainedEnumKey);
     constrainedEnumKey = constraints.NO_RESERVED_KEYWORDS(constrainedEnumKey);
-    //If the enum key has been manipulated, lets make sure it don't clash with existing keys
-    if (constrainedEnumKey !== enumKey) {
-      //Must check against the enum key with the constrained enum model name
-      constrainedEnumKey = constraints.NO_DUPLICATE_KEYS(
-        constrainedEnumModel,
-        enumModel,
-        constrainedEnumKey,
-        constraints.NAMING_FORMATTER,
-        `${constrainedEnumModel.name}_${constrainedEnumKey}`,
-        () => {
-          return `reserved_${constrainedEnumKey}`;
-        },
-        () => {
-          return `${constrainedEnumModel.name}_reserved_${constrainedEnumKey}`;
-        }
-      );
-    }
+    //Make sure the enum key does not clash with existing keys. This must
+    //always run, as NAMING_FORMATTER can make distinct keys collide
+    //(e.g. `AB` and `ab` both become `Ab`) even when the constraints
+    //above left the key unchanged.
+    //Must check against the enum key with the constrained enum model name
+    constrainedEnumKey = constraints.NO_DUPLICATE_KEYS(
+      constrainedEnumModel,
+      enumModel,
+      constrainedEnumKey,
+      constraints.NAMING_FORMATTER,
+      `${constrainedEnumModel.name}_${constrainedEnumKey}`,
+      (currentEnumKey) => {
+        return `reserved_${currentEnumKey}`;
+      },
+      (currentEnumKeyToCheck) => {
+        const modelNamePrefix = `${constrainedEnumModel.name}_`;
+        const keyToCheck = currentEnumKeyToCheck.startsWith(modelNamePrefix)
+          ? currentEnumKeyToCheck.slice(modelNamePrefix.length)
+          : currentEnumKeyToCheck;
+        return `${modelNamePrefix}reserved_${keyToCheck}`;
+      }
+    );
     constrainedEnumKey = `${constrainedEnumModel.name}_${constrainedEnumKey}`;
     constrainedEnumKey = constraints.NAMING_FORMATTER(constrainedEnumKey);
     return constrainedEnumKey;
