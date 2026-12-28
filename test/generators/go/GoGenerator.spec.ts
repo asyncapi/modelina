@@ -363,6 +363,21 @@ describe('GoGenerator', () => {
     expect(models[0].result).toMatchSnapshot();
   });
 
+  test('should render unique `enum` keys when values collide after formatting', async () => {
+    const doc = {
+      $id: 'Dup',
+      type: 'string',
+      enum: ['AB', 'ab', 'a_b', 'a b']
+    };
+    const models = await generator.generate(doc);
+    expect(models).toHaveLength(1);
+    expect(models[0].result).toContain('DupAb Dup = iota');
+    expect(models[0].result).toContain('DupReservedAb');
+    expect(models[0].result).toContain('DupAB');
+    expect(models[0].result).toContain('DupASpaceB');
+    expect(models[0].result).not.toMatch(/DupAb\n/);
+  });
+
   test('should work custom preset for `enum` type', async () => {
     const doc = {
       $id: 'CustomEnum',

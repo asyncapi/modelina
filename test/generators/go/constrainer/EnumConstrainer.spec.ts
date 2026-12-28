@@ -60,6 +60,29 @@ describe('EnumConstrainer', () => {
       });
       expect(constrainedKey).toEqual('TestReservedEmpty');
     });
+    test('should not contain duplicate keys after naming formatting', () => {
+      const constrainedEnumModel = new ConstrainedEnumModel(
+        'test',
+        undefined,
+        {},
+        '',
+        [
+          new ConstrainedEnumValueModel('TestAb', 'AB', 'AB'),
+          new ConstrainedEnumValueModel(
+            'TestReservedAb',
+            'reserved_ab',
+            'reserved_ab'
+          )
+        ]
+      );
+      const constrainedKey = GoDefaultConstraints.enumKey({
+        enumModel,
+        constrainedEnumModel,
+        enumKey: 'ab',
+        options: GoGenerator.defaultOptions
+      });
+      expect(constrainedKey).toEqual('TestReservedReservedAb');
+    });
     test('should never contain empty keys', () => {
       const constrainedKey = GoDefaultConstraints.enumKey({
         enumModel,

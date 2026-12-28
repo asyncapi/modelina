@@ -59,6 +59,30 @@ describe('EnumConstrainer', () => {
       expect(constrainedKey).toEqual('RESERVED_EMPTY');
     });
 
+    test('should not contain duplicate keys after naming formatting', () => {
+      const constrainedEnumModel = new ConstrainedEnumModel(
+        'test',
+        undefined,
+        {},
+        '',
+        [
+          new ConstrainedEnumValueModel('AB', 'AB', 'AB'),
+          new ConstrainedEnumValueModel(
+            'RESERVED_AB',
+            'reserved_ab',
+            'reserved_ab'
+          )
+        ]
+      );
+      const constrainedKey = PythonDefaultConstraints.enumKey({
+        enumModel,
+        constrainedEnumModel,
+        enumKey: 'ab',
+        options: PythonGenerator.defaultOptions
+      });
+      expect(constrainedKey).toEqual('RESERVED_RESERVED_AB');
+    });
+
     test('should never contain empty keys', () => {
       const constrainedKey = PythonDefaultConstraints.enumKey({
         enumModel,
