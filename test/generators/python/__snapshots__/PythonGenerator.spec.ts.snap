@@ -56,6 +56,10 @@ exports[`PythonGenerator Class should not render reserved keyword 1`] = `
   def __init__(self, input: Dict):
     if 'reserved_del' in input:
       self._reserved_del: str = input['reserved_del']
+    if 'reserved_async' in input:
+      self._reserved_async: str = input['reserved_async']
+    if 'reserved_await' in input:
+      self._reserved_await: str = input['reserved_await']
 
   @property
   def reserved_del(self) -> str:
@@ -63,6 +67,20 @@ exports[`PythonGenerator Class should not render reserved keyword 1`] = `
   @reserved_del.setter
   def reserved_del(self, reserved_del: str):
     self._reserved_del = reserved_del
+
+  @property
+  def reserved_async(self) -> str:
+    return self._reserved_async
+  @reserved_async.setter
+  def reserved_async(self, reserved_async: str):
+    self._reserved_async = reserved_async
+
+  @property
+  def reserved_await(self) -> str:
+    return self._reserved_await
+  @reserved_await.setter
+  def reserved_await(self, reserved_await: str):
+    self._reserved_await = reserved_await
 "
 `;
 

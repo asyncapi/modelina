@@ -36,6 +36,8 @@ describe('Reserved keywords', () => {
     expect(isReservedPythonKeyword('global')).toBe(true);
     expect(isReservedPythonKeyword('pass')).toBe(true);
     expect(isReservedPythonKeyword('exec')).toBe(true);
+    expect(isReservedPythonKeyword('async')).toBe(true);
+    expect(isReservedPythonKeyword('await')).toBe(true);
   });
 
   it('should return false if the word is not a reserved keyword', () => {
