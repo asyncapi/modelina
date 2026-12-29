@@ -34,7 +34,9 @@ export const RESERVED_PYTHON_KEYWORDS = [
   'continue',
   'global',
   'pass',
-  'exec'
+  'exec',
+  'async',
+  'await'
 ];
 
 export function isReservedPythonKeyword(

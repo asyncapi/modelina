@@ -58,6 +58,8 @@ describe('PythonGenerator', () => {
         type: 'object',
         properties: {
           del: { type: 'string' },
+          async: { type: 'string' },
+          await: { type: 'string' },
           reservedDel: { type: 'string' }
         },
         additionalProperties: false
